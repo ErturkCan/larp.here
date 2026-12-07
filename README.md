@@ -48,7 +48,7 @@ flowchart LR
     DB --> R[Rule engine: stats, archetype, badges, level]
     R --> DB
     DB --> K[Card renderer: SVG and PNG]
-    K --> P["larp.here/&lt;handle&gt; and /api/card/&lt;handle&gt;"]
+    K --> P["larp.here/handle and /api/card/handle"]
 ```
 
 - **Monorepo (pnpm):** `apps/web` (Next.js 16 App Router), `packages/rules`, `packages/connectors`, `packages/card`, `packages/cli` and `packages/shared` (zod schemas for sources and realms).
