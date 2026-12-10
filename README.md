@@ -16,19 +16,19 @@ Open [larp.here](https://larp.here) and sign in with GitHub. The first sync runs
 
 ## Screens
 
-The screenshots below come from a local build with fictional demo members.
+The screenshots below come from a local build: my own profile and card, plus fictional demo members (`demo-*`) for Explore, the city page and compare.
 
 <img src="docs/landing.png" width="820" alt="LARP.here landing page with a sample card" />
 
 *Landing.*
 
-<img src="docs/card.png" width="820" alt="A member card: archetype, two badges, name and level" />
+<img src="docs/card.png" width="820" alt="A member card: archetype, two badges, verified school, name and level" />
 
-*The card: archetype, two pinned badges and the lifetime level.*
+*The card: archetype, two pinned badges, a verified school and the lifetime level.*
 
-<img src="docs/profile.png" width="820" alt="A profile with the card, source tiles and per-source panels" />
+<img src="docs/profile.png" width="820" alt="A profile with a verified school, the card, links, a source tile and the source panels" />
 
-*Profile: the card, a tile per connected source, then the source panels packed into balanced columns. The AI panel is titled by the tools it read, here Claude Code and Codex.*
+*Profile: name and verified school above the card, then links to other accounts, a tile per connected source, the source panels and what was earned.*
 
 <img src="docs/setup.png" width="820" alt="The setup page after the first sync, showing the new card and what it was issued from" />
 
@@ -38,9 +38,9 @@ The screenshots below come from a local build with fictional demo members.
 
 *README step: a preview of the card in a GitHub README, light or dark, and one button to copy the snippet.*
 
-<img src="docs/explore.png" width="820" alt="Explore with a world map and a level leaderboard" />
+<img src="docs/explore.png" width="820" alt="Explore with a world map, a people grid and a level leaderboard" />
 
-*Explore: a world map of members by city, then leaderboards for the world or one city, by level or by a single stat.*
+*Explore: a world map of members by city, people by archetype, leaderboards for the world or one city, then the cities.*
 
 <img src="docs/city.png" width="820" alt="A city page with its own leaderboard" />
 
@@ -50,6 +50,10 @@ The screenshots below come from a local build with fictional demo members.
 
 *Compare: your card next to another member's, stat by stat.*
 
+<img src="docs/settings.png" width="820" alt="Settings with the connected source first and every other source as a tile" />
+
+*Settings: connected sources first, then every other source as a tile.*
+
 ## What it does
 
 - **GitHub is enough.** Sign-in with GitHub issues a full card. Other sources add to it.
@@ -57,7 +61,8 @@ The screenshots below come from a local build with fictional demo members.
 - **AI usage from local logs.** A small `larp` CLI reads local Claude Code, Codex, Gemini CLI, opencode and GitHub Copilot CLI logs and sends totals only: tokens, requests, sessions, active days and model ids. No prompts, messages, file paths or project names leave the machine. It can sync hourly in the background.
 - **Rule engine.** Turns stored totals into stats, one archetype, proof badges, quirks, stamps and a level. The rules and thresholds are public on the spec page.
 - **Lifetime levels.** XP and levels only go up. A badge tier, once earned, is kept.
-- **Explore.** A world map of members by city, world and city leaderboards, and a searchable directory.
+- **Links and verified orgs.** A profile shows links to the member's other accounts as listed on GitHub, and any school or company they verified with an email code.
+- **Explore.** A world map of members by city, people by archetype, world and city leaderboards, and search.
 - **README embed.** One SVG card renderer serves the profile, the README image at `/api/card/<handle>` and PNG share images.
 - **Privacy by default.** Read-only connections, only totals stored, sections you can hide, and maps at city level only.
 
