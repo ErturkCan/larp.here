@@ -2,38 +2,64 @@
 
 **An identity card for developers, issued from what you actually did.**
 
-[larp.here](https://larp.here) reads real activity through read-only connectors (commits, contest ratings, solved problems, chess ratings, typing tests) and turns it into a public record at `larp.here/<handle>`: an archetype, proof badges, quirks and a level. There is no feed, no likes and no DMs. Just the card and a quiet directory behind it.
+[larp.here](https://larp.here) reads real activity through read-only connectors and turns it into a public card at `larp.here/<handle>`: an archetype, proof badges, quirks and a level. Sign in with GitHub and the card is issued from your GitHub activity alone. Every other source is optional.
 
-I designed and built it on my own, from the database schema to the card renderer. It is live, and anyone can sign in with GitHub.
+I designed and built it on my own. The product code lives in a private repository. This repository is the public overview: what it does, how it works and what it looks like.
 
 [![Can Erturk on LARP](https://larp.here/api/card/erturkcan)](https://larp.here/erturkcan)
 
-*My card, rendered live by the `/api/card/<handle>` endpoint. Anyone can embed theirs in a README the same way.*
+*A live card from `/api/card/<handle>`. Anyone can embed theirs in a README the same way.*
 
-> The product code lives in a private repository. This repository is the public overview: what it does, how it works and what it looks like.
+## Get a card
+
+Open [larp.here](https://larp.here) and sign in with GitHub. The first sync runs right away and the card appears when it finishes. Connect more sources later from Settings.
 
 ## Screens
 
-<img src="docs/landing.png" width="820" alt="LARP.here landing page with a stack of archetype cards" />
+The screenshots below come from a local build with fictional demo members.
 
-*Landing: the eight archetypes as a deck of cards.*
+<img src="docs/landing.png" width="820" alt="LARP.here landing page with a sample card" />
 
-<img src="docs/profile.png" width="820" alt="A LARP.here profile page with the Sprinter card at level 20" />
+*Landing.*
 
-*Profile: the card first, then share formats (PNG, Story, Square, receipt, README SVG) and the Record, grouped by realm.*
+<img src="docs/card.png" width="820" alt="A member card: archetype, two badges, name and level" />
 
-<img src="docs/spec.png" width="820" alt="The public spec page listing every stat, its source, scale and weight" />
+*The card: archetype, two pinned badges and the lifetime level.*
 
-*Spec: every stat, scale, weight and threshold is public. Nothing on the card is a black box.*
+<img src="docs/profile.png" width="820" alt="A profile with the card, source tiles and per-source panels" />
+
+*Profile: the card, a tile per connected source, then the source panels packed into balanced columns. The AI panel is titled by the tools it read, here Claude Code and Codex.*
+
+<img src="docs/setup.png" width="820" alt="The setup page after the first sync, showing the new card and what it was issued from" />
+
+*Setup, after the first sync: the new card, the GitHub numbers behind it, badges, quirks and the next badges in reach.*
+
+<img src="docs/readme-step.png" width="820" alt="The README step with a preview of the card in a GitHub README" />
+
+*README step: a preview of the card in a GitHub README, light or dark, and one button to copy the snippet.*
+
+<img src="docs/explore.png" width="820" alt="Explore with a world map and a level leaderboard" />
+
+*Explore: a world map of members by city, then leaderboards for the world or one city, by level or by a single stat.*
+
+<img src="docs/city.png" width="820" alt="A city page with its own leaderboard" />
+
+*A city page with its own leaderboard and member wall.*
+
+<img src="docs/compare.png" width="820" alt="Two cards side by side with stat rows" />
+
+*Compare: your card next to another member's, stat by stat.*
 
 ## What it does
 
-- **Connectors:** GitHub and Lichess over OAuth. Chess.com, Codeforces, Codewars, LeetCode and Monkeytype from public profiles. Wikipedia, OpenStreetMap, iNaturalist, Hugging Face, Stack Exchange, ORCID and AtCoder are verified with a code you place in your bio.
-- **Rule engine:** turns raw totals into five stats (Shipping, Logic, Strategy, Speed, AI), one of eight archetypes, proof badges, quirks, 74 stamps and a level. Only real output earns XP. Paid metrics never count, and audience numbers are capped.
-- **Card renderer:** one SVG renderer used everywhere, on the profile, as a README image, as a PNG through resvg, and as Story, Square and receipt share images.
-- **CLI:** a small `larp` command reports AI coding tool usage as aggregate totals only. Session content never leaves the machine.
-- **Directory:** city hubs (`/in/<city>`) and verified school or company hubs (`/org/<domain>`) unlock once 25 verified members join.
-- **Privacy by default:** read-only tokens, no raw activity stored, only a salted hash of school and work emails, maps at city level only.
+- **GitHub is enough.** Sign-in with GitHub issues a full card. Other sources add to it.
+- **19 connectable sources.** GitHub, LeetCode, Codeforces, Codewars, AtCoder, Stack Exchange, Hugging Face, Lichess, Chess.com, Monkeytype, ORCID, Wikipedia, OpenStreetMap, iNaturalist, Duolingo, Bluesky, Mastodon, DEV and Steam.
+- **AI usage from local logs.** A small `larp` CLI reads local Claude Code, Codex, Gemini CLI, opencode and GitHub Copilot CLI logs and sends totals only: tokens, requests, sessions, active days and model ids. No prompts, messages, file paths or project names leave the machine. It can sync hourly in the background.
+- **Rule engine.** Turns stored totals into stats, one archetype, proof badges, quirks, stamps and a level. The rules and thresholds are public on the spec page.
+- **Lifetime levels.** XP and levels only go up. A badge tier, once earned, is kept.
+- **Explore.** A world map of members by city, world and city leaderboards, and a searchable directory.
+- **README embed.** One SVG card renderer serves the profile, the README image at `/api/card/<handle>` and PNG share images.
+- **Privacy by default.** Read-only connections, only totals stored, sections you can hide, and maps at city level only.
 
 ## How it works
 
@@ -41,29 +67,29 @@ I designed and built it on my own, from the database schema to the card renderer
 flowchart LR
     U[Member] -->|GitHub sign-in| W[Next.js app on Vercel]
     W -->|connect sources| DB[(Supabase Postgres + RLS)]
-    C[Vercel Cron, daily] --> S["/api/cron/sync worker"]
-    S -->|per-source pgmq queues| Q[Connectors]
+    C[Cron] --> S[Sync worker]
+    S -->|one queue per source| Q[Connectors]
     Q -->|read-only APIs| X[GitHub, LeetCode, Codeforces, Lichess, ...]
     Q -->|totals only| DB
+    L[larp CLI] -->|AI usage totals| W
     DB --> R[Rule engine: stats, archetype, badges, level]
     R --> DB
     DB --> K[Card renderer: SVG and PNG]
     K --> P["larp.here/handle and /api/card/handle"]
 ```
 
-- **Monorepo (pnpm):** `apps/web` (Next.js 16 App Router), `packages/rules`, `packages/connectors`, `packages/card`, `packages/cli` and `packages/shared` (zod schemas for sources and realms).
-- **Database:** Postgres on Supabase with row-level security on every table, Vault for tokens, Storage for organisation logos and one `pgmq` queue per source. 44 migrations and 26 pgTAP test files.
-- **Sync:** a daily cron queues every connection that is due. Each source has its own hourly rate limit. A source is switched off for everyone only if a canary account fails too, so one broken profile cannot take a connector down.
-- **Quality gates:** every pull request runs lint, typecheck, unit tests and a production build, then applies all migrations to a fresh database and runs the pgTAP suite. UI changes ship with before and after screenshots.
-- **Infrastructure:** Vercel for hosting and cron, Cloudflare for DNS, Resend for email from `mail.larp.here` with DKIM, SPF and DMARC.
+- **Monorepo (pnpm):** a Next.js App Router app, plus packages for the rule engine, connectors, card renderer, CLI and shared schemas.
+- **Database:** Postgres on Supabase with row-level security on every table, Vault for tokens and one queue per source.
+- **Sync:** a cron queues every connection that is due. Each source has its own queue and rate limit.
+- **Quality gates:** every pull request runs lint, typecheck, unit tests and a production build, then applies all migrations to a fresh database and runs the pgTAP suite.
 
 ## Stack
 
-TypeScript, Next.js 16, React, CSS Modules, Supabase (Postgres, RLS, Vault, Storage, pgmq), pgTAP, Vitest, resvg, Vercel, Cloudflare DNS, Resend, GitHub Actions.
+TypeScript, Next.js, React, CSS Modules, Supabase (Postgres, RLS, Vault, pgmq), pgTAP, Vitest, resvg, Vercel, Cloudflare DNS, GitHub Actions.
 
 ## Status
 
-Open sign-up since December 2026. The first 500 members get a print number on their card (`2026 · 1ST PRINT · #001` to `#500`). Next up: more sources (Steam, YouTube, Last.fm, Strava export) and wallet passes.
+Open to anyone with a GitHub account since December 2026. The first 500 members get a print number on their card.
 
 ## Contact
 
